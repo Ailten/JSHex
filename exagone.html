@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        window.addEventListener('load', _ => {
+
+            /*
+            let hex = generateExagone();
+            document.body.appendChild(hex);  // default.
+
+            hex = generateExagone({rotate: 60});
+            document.body.appendChild(hex);  // rotate.
+
+            hex = generateExagone({fill: 'red', stroke: 'darkRed'});
+            document.body.appendChild(hex);  // color.
+
+            hex = generateExagone({events: [
+                { type: 'click', func:(evnt) => { console.log('test click'); } },
+                { type: 'mouseenter', func:(evnt) => { evnt.target.parentNode.style.transform = ('scale(1.1,1.1)'); } },
+                { type: 'mouseleave', func:(evnt) => {  evnt.target.parentNode.style.transform = ('scale(1,1)'); } },
+            ]});
+            document.body.appendChild(hex);  // event.
+            */
+
+
+            let screen = document.body.appendChild(document.createElement('div'));
+            screen.style.backgroundColor = 'grey';
+            screen.style.width = '1200px';
+            screen.style.height = '720px';
+            screen.style.overflow = 'hidden';
+
+            let clickHex = (evnt) => {
+                let polygon = evnt.target;
+                if(evnt.target.hasAttribute('clicked')){
+                    evnt.target.removeAttribute('clicked');
+                    polygon.style.fill = 'lightBlue';
+                    polygon.style.stroke = 'blue';
+                }else{
+                    evnt.target.setAttribute('clicked', true);
+                    polygon.style.fill = 'red';
+                    polygon.style.stroke = 'darkRed';
+                }
+            };
+            let enterHex = (evnt) => {
+                evnt.target.parentNode.style.transform = ('scale(1.1,1.1)');
+            };
+            let leaveHex = (evnt) => {
+                evnt.target.parentNode.style.transform = ('scale(1,1)');
+            };
+
+            let lHex = 64;
+            for(let y=0; y<12; y++){
+                for(let x=0; x<24; x++){
+                    let isOddLine = x % 2 == 1;
+
+                    let hex = generateExagone({
+                        width: lHex,
+                        height: lHex,
+                        border: 4,
+                        events: [
+                            {type: 'click', func: clickHex},
+                            {type: 'mouseenter', func: enterHex},
+                            {type: 'mouseleave', func: leaveHex}
+                        ]
+                    });
+                    hex.style.position = 'absolute';
+
+                    pos = {x: 0, y:0};
+                    pos.x = x * (lHex*0.78);
+                    pos.y = (y + (isOddLine?0.5:0)) * (lHex*0.9);
+                    hex.style.top = `${pos.y}px`;
+                    hex.style.left = `${pos.x}px`;
+                    screen.appendChild(hex);
+
+                }
+            }
+                    
+            
+
+        });
+        
+        // (
+        //     size: {
+        //         width: int,
+        //         height: int,
+        //         border: int,       // padding (range without draw).
+        //         fill: int,         // color into.
+        //         stroke: int,       // color line.
+        //         strokeWidth: int,  // width of line.
+        //         rotate: int,       // rotate angle (from center).
+        //         events: list[{     // event on geometry.
+        //             type: str,
+        //             func: function,
+        //         }],
+        //     }
+        // ) -> HTMLDom(div).  // a div who contains the svg exagone.
+        function generateExagone(params=null){
+
+            // check size param.
+            if(params === null){
+                params = {};
+            }
+            if(params.width === undefined){
+                params.width = 300
+            }
+            if(params.height === undefined){
+                params.height = 300
+            }
+            if(params.border === undefined){
+                params.border = 10
+            }
+            
+            // geometry of the svg to render.
+            //const lengthHex = (params.width-params.border) / Math.sqrt(3);  // length of a side of hexagone.
+            const geometry = [
+                {x: 0, y: 0.5},
+                {x: 0.25, y: 0.933013},
+                {x: 0.75, y: 0.933013},
+                {x: 1, y: 0.5},
+                {x: 0.75, y: 0.066987},
+                {x: 0.25, y: 0.066987}
+            ];
+            //const geometry = [
+    	    //    {x: 0.5, y:0    },	
+    	    //    {x: 1,   y:0.25 },	
+    	    //    {x: 1,   y:0.75 },	
+    	    //    {x: 0.5, y:1    },	
+    	    //    {x: 0,   y:0.75 },	
+    	    //    {x: 0,   y:0.25 }
+            //];
+            
+            // create svg.
+	        let svg = document.createElement('svg');
+	        svg.setAttribute('width', params.width +'px');
+	        svg.setAttribute('height', params.height + 'px');
+            
+            // generate the geometry (str) for the svg.
+            let strGemoetryVertex = '';
+            let lerp = (a, b, i) => a * (1-i) + b * i ;  // lerp.
+            geometry.forEach((vertexPos) => {
+    	        let x = lerp(params.border, params.width-params.border, vertexPos.x);
+    	        let y = lerp(params.border, params.height-params.border, vertexPos.y);
+    	        strGemoetryVertex += (
+                	(strGemoetryVertex.length === 0? '': ' ') +
+                    x + ',' + y
+                );
+            });
+
+            // set the geometry to the svg.
+            let polygon = svg.appendChild(document.createElement('polygon'));
+            polygon.setAttribute('points', strGemoetryVertex);
+            polygon.style.fill = params.fill || 'lightBlue';
+            polygon.style.stroke = params.stroke || 'blue';
+            polygon.style.strokeWidth = params.strokeWidth || '3';
+
+            // other parameters.
+            if(params.rotate !== undefined){
+                svg.style.transformOrigin = '50% 50%';
+                svg.style.transform = `rotate(${params.rotate}deg)`;
+            }
+
+            // apply on a div (svg need to render with innerHTML).
+            let div = document.createElement('div');
+            div.innerHTML = svg.outerHTML;
+
+            // other parameters.
+            polygon = div.querySelector('svg > polygon');
+            if(params.events !== undefined){
+                params.events.forEach((event) => {
+                    polygon.addEventListener(event.type, event.func);
+                });
+            }
+
+            return div
+        }
+    </script>
+</head>
+<body>
+ 
+</body>
+</html>
+
+
