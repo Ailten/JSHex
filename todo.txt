@@ -1,11 +1,10 @@
 
 // ------ TODO LIST :
 
-- cells x,y,z attributes.
-- get adjacents cells (function).
+- function to get all cells on a N lengh rayon (ordered by execution logic circular, to execute large area spells).
 - function to get position screen of a cells (center).
 - filter to generate only cells on screen (add constraint on x,y,z formule).
-- <div> sort menu (bottom screen).
+- <div> spells menu (bottom screen).
 - livingEntity (render <div> with backgroundImage (bg-position to affect play animation).
 ---- load image in JS (during a loading screen).
 ---- animation manage in setInterval for eatch entity.

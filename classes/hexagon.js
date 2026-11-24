@@ -139,22 +139,77 @@ function getPos3Hex(hexDiv){
 function getAllCels(){
     return document.querySelectorAll('div[hex]');
 }
-function getCelAdjacent(hexPos){
-    console.log(hexPos)
-    console.log([
-        `div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y-1)}"][pos-z="${(hexPos.z)}"]`,
-        `div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z-1)}"]`,
-        `div[hex][pos-x="${(hexPos.x+1)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z)}"]`,
-        `div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y+1)}"][pos-z="${(hexPos.z)}"]`,
-        `div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z+1)}"]`,
-        `div[hex][pos-x="${(hexPos.x-1)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z)}"]`
-    ])
-    return [
-        document.querySelector(`div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y-1)}"][pos-z="${(hexPos.z)}"]`),
-        document.querySelector(`div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z-1)}"]`),
-        document.querySelector(`div[hex][pos-x="${(hexPos.x+1)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z)}"]`),
-        document.querySelector(`div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y+1)}"][pos-z="${(hexPos.z)}"]`),
-        document.querySelector(`div[hex][pos-x="${(hexPos.x)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z+1)}"]`),
-        document.querySelector(`div[hex][pos-x="${(hexPos.x-1)}"][pos-y="${(hexPos.y)}"][pos-z="${(hexPos.z)}"]`)
-    ].filter((e) => e !== null);
+function getCelByPos(hexPos){
+    return document.querySelector(`div[hex][pos-x="${hexPos.x}"][pos-y="${hexPos.y}"][pos-z="${hexPos.z}"]`)
 }
+// axe : 0,1,2, 3,4,5  // up, right-up, down-right, down, down-left, up-left.
+function getNextCel(hexPos, axe, dist=1){
+    switch(axe){
+        case 0:
+            return {x: hexPos.x, y:hexPos.y-dist, z:hexPos.z+dist};
+        case 1:
+            return {x: hexPos.x+dist, y:hexPos.y, z:hexPos.z+dist};
+        case 2:
+            return {x: hexPos.x+dist, y:hexPos.y+dist, z:hexPos.z};
+        case 3:
+            return {x: hexPos.x, y:hexPos.y+dist, z:hexPos.z-dist};
+        case 4:
+            return {x: hexPos.x-dist, y:hexPos.y, z:hexPos.z-dist};
+        case 5:
+            return {x: hexPos.x-dist, y:hexPos.y-dist, z:hexPos.z};
+        default:
+            throw new Error('unknow axe');
+    }
+}
+// return a list of hexCels, in eatch axes, (ordered).
+function getCelAdjacent(hexPos, dist=1){
+    console.log(hexPos)
+    return [0,1,2,3,4,5]
+        .map((axe) => getCelByPos(getNextCel(hexPos, axe, dist)) )
+        .filter((e) => e !== null);
+}
+// return a list of hexCels, around a cell sended.
+function getOrderedArea(hexPos, dist=1, minLoop=0){
+    
+    let loops = [];
+
+    if(minLoop === 0){
+        loops.push([hexPos]);
+    }
+    
+    // build eatch loop.
+    for(let i=Math.max(1, minLoop); i<=dist; i++){
+        let loop = [];
+        let cardinalPos = [0,1,2,3,4,5]
+            .map((axe) => getNextCel(hexPos, axe, i));
+        for(let side=0; side < 6; side++){
+            let sideStartPos = cardinalPos[side];
+
+            let axeExtrude = (side + 2) % 6;
+            for(let s=0; s<i; s++){
+                loop.push(sideStartPos);
+                sideStartPos = getNextCel(sideStartPos, axeExtrude);
+            }
+        }
+        loops.push(loop);
+    }
+
+    // cast list of list pos 3 into list hexDiv.
+    return loops.map((loop) => loop
+        .map((pos) => getCelByPos(pos))
+        .filter((e) => e !== null)
+    ).flat();
+
+}
+
+
+function isV3Eq(v31, v32){
+    return (
+        v31.x === v32.x &&
+        v31.y === v32.y &&
+        v31.z === v32.z
+    );
+}
+
+
+

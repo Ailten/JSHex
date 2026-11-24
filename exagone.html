@@ -18,10 +18,10 @@
             cellsContaine.style.width = '1200px';
             cellsContaine.style.height = '720px';
             cellsContaine.style.position = 'relative';
-            //cellsContaine.style.transform = (
-            //    `rotate3d(-120, 60, 30, 60deg) `+
-            //    `translate(90px, 230px)`
-            //);
+            cellsContaine.style.transform = (
+                `rotate3d(-120, 60, 30, 60deg) `+
+                `translate(-105px, 230px)`
+            );
 
             let clickHex = (evnt) => {
                 let hexDiv = evnt.target.parentNode.parentNode;
@@ -31,6 +31,12 @@
                 adj.forEach((hexDivAdj) => {
                     setColors(hexDivAdj, 'lime', 'green');
                 })
+
+                let loop2 = getOrderedArea(getPos3Hex(hexDiv), 2, 2);
+                loop2.forEach((hexLoop) => {
+                    setColors(hexLoop, '#FAF', '#FDF');
+                })
+                
 
                 if(evnt.target.hasAttribute('clicked')){
                     evnt.target.removeAttribute('clicked');
@@ -51,13 +57,25 @@
 
             let lHex = 64;
             for(let y=0; y<12; y++){
-                for(let x=0; x<24; x++){
+                for(let x=0; x<32; x++){
                     let isOddLine = x % 2 == 1;
 
+                    // border left.
+                    if (x - (y/2.5)*1.2 < 0){
+                        continue;
+                    }
+                    // border right.
+                    if (x - (y/2.5)*1.2 > 25.8){
+                        continue;
+                    }
+                    if (x ===0 || x === 31){  // + isolate dot.
+                        continue
+                    }
+
                     // eval pos 3.
-                    let pos3X = x;
-                    let pos3Y = 0 - (y - Math.floor(x / 2));  // FIXME.
-                    let pos3Z = y - Math.floor((x+1)/2);  // FIXME.
+                    let pos3X = x;  // right axes.
+                    let pos3Y = y + Math.round(x/2);  // bottom right axes.
+                    let pos3Z = 0 - (y - Math.floor(x/2));  // top right axes.
 
                     let hex = generateHexagone({
                         width: lHex,
@@ -75,6 +93,10 @@
                     hex.setAttribute('pos-x', pos3X);
                     hex.setAttribute('pos-y', pos3Y);
                     hex.setAttribute('pos-z', pos3Z);
+
+                    // set 2D pos 3.
+                    hex.setAttribute('pos2-x', x);
+                    hex.setAttribute('pos2-y', y);
 
                     pos = {x: 0, y:0};
                     pos.x = x * (lHex*0.78);
