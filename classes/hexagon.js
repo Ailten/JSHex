@@ -72,6 +72,13 @@ function generateHexagone(params=null){
         );
     });
 
+    // generate center dot.
+    let geometryCenter = svg.appendChild(document.createElement('circle'));
+    geometryCenter.setAttribute('cx', (params.width * 0.5));
+    geometryCenter.setAttribute('cy', (params.height * 0.5));
+    geometryCenter.setAttribute('r', 0.0001);
+    geometryCenter.setAttribute('center', true);
+
     // set the geometry to the svg.
     let polygon = svg.appendChild(document.createElement('polygon'));
     polygon.setAttribute('points', strGemoetryVertex);
@@ -163,7 +170,6 @@ function getNextCel(hexPos, axe, dist=1){
 }
 // return a list of hexCels, in eatch axes, (ordered).
 function getCelAdjacent(hexPos, dist=1){
-    console.log(hexPos)
     return [0,1,2,3,4,5]
         .map((axe) => getCelByPos(getNextCel(hexPos, axe, dist)) )
         .filter((e) => e !== null);
@@ -209,6 +215,15 @@ function isV3Eq(v31, v32){
         v31.y === v32.y &&
         v31.z === v32.z
     );
+}
+
+
+function getPosScreen(domHex){
+
+    let centerDom = domHex.querySelector('*[center]');
+    let posCenter = centerDom.getBoundingClientRect();
+    let r = {x: posCenter.top, y: posCenter.left};
+    return r;
 }
 
 

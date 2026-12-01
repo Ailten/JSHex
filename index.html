@@ -27,7 +27,6 @@
                 let hexDiv = evnt.target.parentNode.parentNode;
 
                 let adj = getCelAdjacent(getPos3Hex(hexDiv));
-                console.log(adj);
                 adj.forEach((hexDivAdj) => {
                     setColors(hexDivAdj, 'lime', 'green');
                 })
@@ -36,6 +35,8 @@
                 loop2.forEach((hexLoop) => {
                     setColors(hexLoop, '#FAF', '#FDF');
                 })
+
+                let pos = getPosScreen(hexDiv);
                 
 
                 if(evnt.target.hasAttribute('clicked')){
